@@ -13,6 +13,7 @@
  *              Pedro Tammela <pctammela@mojatatu.com>
  */
 
+#include <ctype.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <unistd.h>
@@ -112,8 +113,24 @@ p4tc_filter_runt_field_find_byname(struct p4tc_filter_runt_field **runt_fields,
 static void get_elf_sec_name(char *elf_sec_name, char *prog_name)
 {
 	char trunc_elf_sec_name[MAX_BSS_SEC_PREFIX_LEN + 1] = {0};
+	size_t len = strcspn(prog_name, ".");
+	size_t i;
 
-	strncpy(trunc_elf_sec_name, prog_name, MAX_BSS_SEC_PREFIX_LEN);
+	if (len > MAX_BSS_SEC_PREFIX_LEN)
+		len = MAX_BSS_SEC_PREFIX_LEN;
+
+	memcpy(trunc_elf_sec_name, prog_name, len);
+
+	/* libbpf names an internal map after the first eight characters of
+	 * the object name (up to the first dot) and replaces every character
+	 * the kernel does not accept in a map name with an underscore.
+	 */
+	for (i = 0; i < len; i++)
+		if (!isalnum((unsigned char)trunc_elf_sec_name[i]) &&
+		    trunc_elf_sec_name[i] != '_' &&
+		    trunc_elf_sec_name[i] != '.')
+			trunc_elf_sec_name[i] = '_';
+
 	snprintf(elf_sec_name, MAX_BSS_SEC_LEN, "%s.bss",
 		 trunc_elf_sec_name);
 }
