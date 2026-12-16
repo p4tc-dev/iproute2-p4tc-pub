@@ -8,7 +8,7 @@ RUN_ARGS ?=
 RUN = ./run.sh --kernel-tree $(KERNEL_TREE) \
 	$(if $(P4EXTDIR),--p4extdir $(P4EXTDIR))
 
-.PHONY: all list run
+.PHONY: all list run parser
 
 all: list
 
@@ -17,3 +17,7 @@ list:
 
 run:
 	$(RUN) $(RUN_ARGS)
+
+# Userspace only: needs this tree built, not a P4TC kernel.
+parser:
+	./parser/run.sh

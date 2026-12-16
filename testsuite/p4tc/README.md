@@ -66,12 +66,26 @@ to: the harness is copied to a disposable stage directory, where the TAP log
 is removed after a successful run unless `--keep` is given; it is kept on
 failure for inspection.
 
-`testsuite/p4tc/Makefile` provides `make list` and `make run` shortcuts:
-`make run KERNEL_TREE=... [P4EXTDIR=...] [RUN_ARGS='--ids eff5']`.
+`testsuite/p4tc/Makefile` provides `make list`, `make run` and `make parser`
+shortcuts: `make run KERNEL_TREE=... [P4EXTDIR=...] [RUN_ARGS='--ids eff5']`.
 
 These suites are **not** part of the default `make -C testsuite` run: the
 host netns framework only globs `tests/*.t`, and these tests require a P4TC
 kernel rather than the build host.
+
+## Parser corpus (no kernel)
+
+`parser/` checks template-value parsing on its own: it builds a driver from
+`tc/p4_types.c` and feeds it the tokens the parser must accept, with the bytes
+it must store, plus the malformed forms it must refuse. No kernel, no root and
+no modules are needed — only this tree built.
+
+```
+testsuite/p4tc/parser/run.sh
+make parser
+```
+
+See `parser/README.md` for the corpus format and what the cases pin down.
 
 ## Provenance
 
